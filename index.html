@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brandon Mora — Senior Full Stack Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #020408; --bg2: #050a12; --bg3: #080f1a;
+    --line: rgba(0,255,180,0.08); --line2: rgba(0,255,180,0.18);
+    --accent: #00ffb4; --accent2: #7b6cff; --accent3: #ff6b6b;
+    --text: #d4e8f0; --muted: #4a6878;
+    --tag-bg: rgba(0,255,180,0.07); --tag-border: rgba(0,255,180,0.2);
+    --purple-bg: rgba(123,108,255,0.08); --purple-border: rgba(123,108,255,0.25);
+    --mono: 'JetBrains Mono', monospace; --sans: 'Inter', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  #stars-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 2.5rem; height: 54px; background: rgba(2,4,8,0.9); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+  .nav-logo { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.08em; display: flex; align-items: center; gap: 8px; }
+  .nav-logo::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .nav-right { display: flex; align-items: center; gap: 2rem; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { font-size: 12px; color: var(--muted); text-decoration: none; font-family: var(--mono); letter-spacing: 0.06em; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .lang-toggle {
+    font-family: var(--mono); font-size: 11px; cursor: pointer;
+    border: 1px solid var(--line2); border-radius: 3px;
+    display: flex; overflow: hidden;
+  }
+  .lang-toggle button {
+    background: transparent; border: none; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+    padding: 5px 10px; color: var(--muted); transition: all 0.2s;
+  }
+  .lang-toggle button.active { background: var(--accent); color: #020408; font-weight: 600; }
+  .lang-toggle button:hover:not(.active) { color: var(--accent); }
+  body::after { content: ''; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,180,0.008) 2px, rgba(0,255,180,0.008) 4px); pointer-events: none; z-index: 1; }
+  #hero { min-height: 100vh; display: flex; align-items: center; padding: 80px 2.5rem 4rem; position: relative; }
+  .hero-content { position: relative; z-index: 2; max-width: 820px; margin: 0 auto; }
+  .terminal-line { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 8px; opacity: 0.8; }
+  .terminal-line span { color: var(--muted); }
+  h1 { font-size: clamp(2.8rem, 7vw, 5rem); font-weight: 600; line-height: 1.0; letter-spacing: -0.025em; margin-bottom: 0.3rem; color: #fff; }
+  .hero-name-accent { color: transparent; -webkit-text-stroke: 1px var(--accent); text-shadow: 0 0 40px rgba(0,255,180,0.3); }
+  .hero-role { font-family: var(--mono); font-size: 14px; color: var(--accent2); margin: 1.2rem 0 1rem; letter-spacing: 0.04em; }
+  .hero-summary { font-size: 15px; color: #6a8fa8; max-width: 560px; line-height: 1.85; margin-bottom: 2rem; }
+  .hero-actions { display: flex; gap: 0.875rem; flex-wrap: wrap; margin-bottom: 3rem; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 4px; font-size: 13px; font-weight: 500; font-family: var(--mono); text-decoration: none; transition: all 0.2s; cursor: pointer; letter-spacing: 0.04em; }
+  .btn-primary { background: transparent; color: var(--accent); border: 1px solid var(--accent); box-shadow: 0 0 16px rgba(0,255,180,0.1); }
+  .btn-primary:hover { background: rgba(0,255,180,0.08); box-shadow: 0 0 24px rgba(0,255,180,0.2); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid rgba(255,255,255,0.08); }
+  .btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .hero-stats { display: flex; gap: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .stat-num { font-family: var(--mono); font-size: 2rem; font-weight: 500; color: var(--accent); display: block; text-shadow: 0 0 20px rgba(0,255,180,0.4); }
+  .stat-label { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; font-family: var(--mono); }
+  section { padding: 5rem 2.5rem; position: relative; z-index: 2; }
+  .section-inner { max-width: 880px; margin: 0 auto; }
+  .section-label { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.4rem; opacity: 0.7; }
+  h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 600; letter-spacing: -0.015em; margin-bottom: 2.5rem; color: #fff; }
+  #skills { background: var(--bg2); }
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .skill-group { background: var(--bg3); padding: 1.25rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .skill-group-title { font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag { font-size: 11px; padding: 3px 9px; border-radius: 3px; background: var(--tag-bg); border: 1px solid var(--tag-border); color: #5dddbb; font-family: var(--mono); }
+  .tag.purple { background: var(--purple-bg); border-color: var(--purple-border); color: #a89fff; }
+  .tag.red { background: rgba(255,107,107,0.07); border-color: rgba(255,107,107,0.2); color: #ff9090; }
+  .experience-list { display: flex; flex-direction: column; }
+  .exp-item { padding: 2rem 0 2rem 1.5rem; border-left: 1px solid var(--line2); margin-left: 0.5rem; position: relative; margin-bottom: 0.5rem; }
+  .exp-item::before { content: ''; position: absolute; left: -4px; top: 2rem; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .exp-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+  .exp-role { font-size: 1rem; font-weight: 600; color: #fff; }
+  .exp-tag-inline { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 3px; background: rgba(0,255,180,0.1); border: 1px solid rgba(0,255,180,0.25); color: var(--accent); font-family: var(--mono); margin-left: 8px; vertical-align: middle; letter-spacing: 0.05em; }
+  .exp-company { font-size: 13px; color: var(--accent2); font-family: var(--mono); margin-bottom: 2px; }
+  .exp-location { font-size: 12px; color: var(--muted); margin-bottom: 1rem; font-family: var(--mono); }
+  .exp-period { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; border: 1px solid var(--line); padding: 4px 10px; border-radius: 3px; height: fit-content; }
+  .exp-bullets { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+  .exp-bullets li { font-size: 14px; color: #5a7a90; padding-left: 1.25rem; position: relative; line-height: 1.65; }
+  .exp-bullets li::before { content: '>'; position: absolute; left: 0; color: var(--accent); font-family: var(--mono); font-size: 11px; top: 3px; }
+  #projects { background: var(--bg2); }
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .project-card { background: var(--bg3); padding: 1.75rem; border-right: 1px solid var(--line); transition: background 0.2s; position: relative; overflow: hidden; }
+  .project-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, var(--accent), transparent); opacity: 0; transition: opacity 0.3s; }
+  .project-card:hover { background: #0a1220; }
+  .project-card:hover::before { opacity: 1; }
+  .project-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+  .project-icon-box { width: 36px; height: 36px; border-radius: 6px; background: var(--tag-bg); border: 1px solid var(--tag-border); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .project-name { font-size: 1rem; font-weight: 600; color: #fff; }
+  .project-subtitle { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .project-desc { font-size: 13px; color: #4a6878; line-height: 1.7; margin-bottom: 1rem; }
+  .project-detail { background: rgba(0,255,180,0.03); border: 1px solid var(--line); border-radius: 4px; padding: 0.75rem 1rem; margin-bottom: 1rem; }
+  .project-detail-title { font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .project-detail ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .project-detail ul li { font-size: 12px; color: #5a7a90; padding-left: 1rem; position: relative; line-height: 1.5; }
+  .project-detail ul li::before { content: '—'; position: absolute; left: 0; color: var(--accent); font-size: 10px; }
+  .project-link { font-family: var(--mono); font-size: 11px; color: var(--accent); text-decoration: none; letter-spacing: 0.05em; border: 1px solid var(--line2); padding: 5px 12px; border-radius: 3px; display: inline-block; transition: all 0.2s; }
+  .project-link:hover { border-color: var(--accent); background: var(--tag-bg); }
+  .certs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 1.5rem; }
+  .cert-item { background: var(--bg3); padding: 0.875rem 1rem; display: flex; align-items: center; gap: 10px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transition: background 0.2s; }
+  .cert-item:hover { background: #0a1220; }
+  .cert-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex-shrink: 0; box-shadow: 0 0 6px var(--accent); }
+  .cert-name { font-size: 12px; color: #7a9ab0; line-height: 1.4; }
+  .cert-issuer { font-size: 10px; color: var(--muted); font-family: var(--mono); }
+  #contact { background: var(--bg2); }
+  .contact-wrap { max-width: 600px; }
+  .contact-card { background: var(--bg3); border: 1px solid var(--line); border-radius: 8px; padding: 2rem; position: relative; overflow: hidden; }
+  .contact-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, var(--accent2), var(--accent), transparent); opacity: 0.6; }
+  .contact-card p { color: #4a6878; margin-bottom: 1.5rem; line-height: 1.7; font-size: 14px; }
+  .contact-links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .contact-link { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 4px; font-size: 12px; text-decoration: none; border: 1px solid var(--line); color: var(--muted); font-family: var(--mono); transition: all 0.2s; letter-spacing: 0.03em; }
+  .contact-link:hover { border-color: var(--accent); color: var(--accent); }
+  footer { text-align: center; padding: 2rem; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); font-family: var(--mono); position: relative; z-index: 2; letter-spacing: 0.06em; }
+  @media (max-width: 600px) { nav .nav-links { display: none; } .hero-stats { gap: 1.5rem; } .projects-grid { grid-template-columns: 1fr; } nav { padding: 0 1.25rem; } section { padding: 4rem 1.25rem; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<nav>
+  <span class="nav-logo">brandon.mora_</span>
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><a href="#skills" data-i18n="nav_skills">skills</a></li>
+      <li><a href="#experience" data-i18n="nav_exp">experiencia</a></li>
+      <li><a href="#projects" data-i18n="nav_proj">proyectos</a></li>
+      <li><a href="#contact" data-i18n="nav_contact">contacto</a></li>
+    </ul>
+    <div class="lang-toggle">
+      <button id="btn-es" class="active" onclick="setLang('es')">ES</button>
+      <button id="btn-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <p class="terminal-line">$ whoami <span data-i18n="hero_terminal">// senior full stack developer · costa rica</span></p>
+    <h1>Brandon<br><span class="hero-name-accent">Mora Selvas</span></h1>
+    <p class="hero-role">// fintech · banking · cloud · microservices</p>
+    <p class="hero-summary" data-i18n="hero_summary">
+      7+ años construyendo soluciones de alta disponibilidad para el sector financiero y bancario.
+      Especialista en arquitecturas cloud, microservicios y sistemas críticos con SLA estrictos.
+    </p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn btn-primary" data-i18n="hero_cta">iniciar_contacto()</a>
+      <a href="https://github.com/brandonmora123" target="_blank" class="btn btn-ghost">github →</a>
+      <a href="https://linkedin.com/in/brandon-mora189897130" target="_blank" class="btn btn-ghost">linkedin →</a>
+    </div>
+    <div class="hero-stats">
+      <div><span class="stat-num">7+</span><span class="stat-label" data-i18n="stat1">años experiencia</span></div>
+      <div><span class="stat-num">3</span><span class="stat-label" data-i18n="stat2">empresas fintech</span></div>
+      <div><span class="stat-num">B2</span><span class="stat-label" data-i18n="stat3">inglés profesional</span></div>
+      <div><span class="stat-num">10+</span><span class="stat-label" data-i18n="stat4">certificaciones</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-inner">
+    <p class="section-label" data-i18n="skills_label">// stack técnico</p>
+    <h2 data-i18n="skills_h2">Habilidades</h2>
+    <div class="skills-grid">
+      <div class="skill-group"><div class="skill-group-title">Frontend</div><div class="tags"><span class="tag">Angular</span><span class="tag">React</span><span class="tag">Flutter</span><span class="tag">HTML/CSS</span><span class="tag">Bootstrap</span></div></div>
+      <div class="skill-group"><div class="skill-group-title">Backend</div><div class="tags"><span class="tag">Node.js</span><span class="tag">ASP.NET</span><span class="tag">C#</span><span class="tag">Java</span><span class="tag">Python</span><span class="tag">PHP</span></div></div>
+      <div class="skill-group"><div class="skill-group-title">Cloud & DevOps</div><div class="tags"><span class="tag purple">Azure</span><span class="tag purple">AWS</span><span class="tag purple">Docker</span><span class="tag purple">Kubernetes</span><span class="tag purple">Terraform</span><span class="tag purple">CI/CD</span></div></div>
+      <div class="skill-group"><div class="skill-group-title" data-i18n="skill_db">Bases de datos</div><div class="tags"><span class="tag">MongoDB</span><span class="tag">MySQL</span><span class="tag">SQL Server</span><span class="tag">Oracle</span><span class="tag">Cosmos DB</span></div></div>
+      <div class="skill-group"><div class="skill-group-title" data-i18n="skill_arch">Arquitectura & Seguridad</div><div class="tags"><span class="tag red">Microservicios</span><span class="tag red">RESTful API</span><span class="tag red">SSO/OTP</span><span class="tag red">MVC</span><span class="tag red">N-Tier</span></div></div>
+      <div class="skill-group"><div class="skill-group-title" data-i18n="skill_tools">Herramientas</div><div class="tags"><span class="tag">Git</span><span class="tag">Jira</span><span class="tag">Scrum</span><span class="tag">GitHub</span><span class="tag">Event Hubs</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-inner">
+    <p class="section-label" data-i18n="exp_label">// trayectoria profesional</p>
+    <h2 data-i18n="exp_h2">Experiencia</h2>
+    <div class="experience-list">
+
+      <div class="exp-item">
+        <div class="exp-header">
+          <div>
+            <p class="exp-role">Senior Full Stack Developer <span class="exp-tag-inline" data-i18n="exp_current">actual</span></p>
+            <p class="exp-company">PFC TI</p>
+            <p class="exp-location">Heredia, Costa Rica</p>
+          </div>
+          <span class="exp-period" data-i18n="exp1_period">Jul 2021 — presente</span>
+        </div>
+        <ul class="exp-bullets">
+          <li data-i18n="exp1_b1">Diseñé e implementé métodos de pago de banca en línea regional para múltiples instituciones financieras clientes, incluyendo nuevos flujos de pago y refactorización de integraciones legacy a escala.</li>
+          <li data-i18n="exp1_b2">Arquitecté microservicios de producción: caché distribuido, capas de conector de base de datos y APIs de agregación consumidas por múltiples equipos frontend.</li>
+          <li data-i18n="exp1_b3">Desplegué infraestructura Azure con Terraform (IaC): App Services, Event Hubs, Cosmos DB y MongoDB para cargas bancarias de alta disponibilidad.</li>
+          <li data-i18n="exp1_b4">Co-desarrollé servicio de autenticación centralizado con SSO y OTP consumido por múltiples aplicaciones del ecosistema bancario.</li>
+          <li data-i18n="exp1_b5">Soporte de producción 24/7 on-call, resolviendo incidentes críticos con requisitos de SLA estrictos.</li>
+        </ul>
+      </div>
+
+      <div class="exp-item">
+        <div class="exp-header">
+          <div>
+            <p class="exp-role" data-i18n="exp2_role">Systems Analyst</p>
+            <p class="exp-company">OTSI</p>
+            <p class="exp-location">Heredia, Costa Rica</p>
+          </div>
+          <span class="exp-period" data-i18n="exp2_period">Dic 2019 — Jul 2021</span>
+        </div>
+        <ul class="exp-bullets">
+          <li data-i18n="exp2_b1">Diagnostiqué y resolví bugs complejos en aplicaciones de banca web de alta criticidad para una entidad financiera importante.</li>
+          <li data-i18n="exp2_b2">Entregué fixes de producción bajo estrictos SLAs, minimizando downtime y riesgo financiero y reputacional.</li>
+          <li data-i18n="exp2_b3">Conduje análisis de causa raíz e implementé soluciones arquitectónicas a largo plazo en entornos de producción exigentes.</li>
+        </ul>
+      </div>
+
+      <div class="exp-item">
+        <div class="exp-header">
+          <div>
+            <p class="exp-role">Full Stack Developer</p>
+            <p class="exp-company">Multivex</p>
+            <p class="exp-location">San José, Costa Rica</p>
+          </div>
+          <span class="exp-period" data-i18n="exp3_period">Ago 2018 — Dic 2019</span>
+        </div>
+        <ul class="exp-bullets">
+          <li data-i18n="exp3_b1">Construí y mantuve UIs web y aplicaciones de producción críticas para usuarios internos y externos.</li>
+          <li data-i18n="exp3_b2">Identifiqué y resolví cuellos de botella de rendimiento, implementando optimizaciones técnicas.</li>
+          <li data-i18n="exp3_b3">Colaboré con equipos multifuncionales en nuevas funcionalidades e investigación de tecnologías emergentes.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-inner">
+    <p class="section-label" data-i18n="proj_label">// proyectos destacados</p>
+    <h2 data-i18n="proj_h2">Proyectos</h2>
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon-box">🚗</div>
+          <div>
+            <p class="project-name">Nettodrive</p>
+            <p class="project-subtitle" data-i18n="nd_sub">mobile app · producción · 2023–presente</p>
+          </div>
+        </div>
+        <p class="project-desc" data-i18n="nd_desc">App cross-platform para conductores de ride-share que permite rastrear gastos e ingresos en tiempo real. Desarrollada y publicada como proyecto personal, gestionando todo el ciclo de producto de forma independiente.</p>
+        <div class="project-detail">
+          <p class="project-detail-title" data-i18n="stack_title">Stack técnico</p>
+          <ul>
+            <li data-i18n="nd_s1">Flutter (frontend cross-platform iOS/Android)</li>
+            <li data-i18n="nd_s2">Node.js + Express (API REST backend)</li>
+            <li data-i18n="nd_s3">MongoDB (base de datos NoSQL)</li>
+            <li data-i18n="nd_s4">Arquitectura: MVC, autenticación JWT</li>
+          </ul>
+        </div>
+        <div class="tags" style="margin-bottom:1rem;">
+          <span class="tag">Flutter</span><span class="tag">Node.js</span><span class="tag">MongoDB</span><span class="tag purple">JWT</span><span class="tag red">Google Play</span>
+        </div>
+        <a href="https://play.google.com/store/apps/details?id=com.nettodrive.driver&pli=1" target="_blank" class="project-link" data-i18n="nd_link">ver en google play →</a>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon-box">🔐</div>
+          <div>
+            <p class="project-name">Banking Auth Service</p>
+            <p class="project-subtitle" data-i18n="ba_sub">fintech · seguridad · PFC TI</p>
+          </div>
+        </div>
+        <p class="project-desc" data-i18n="ba_desc">Servicio de autenticación centralizado para el ecosistema bancario de PFC TI, consumido por múltiples aplicaciones cliente de distintas instituciones financieras. Diseñado para alta disponibilidad y cumplimiento de estándares de seguridad bancaria.</p>
+        <div class="project-detail">
+          <p class="project-detail-title" data-i18n="arch_title">Stack & arquitectura</p>
+          <ul>
+            <li data-i18n="ba_s1">C# / ASP.NET (core del servicio, capa de negocio)</li>
+            <li data-i18n="ba_s2">Node.js (servicios auxiliares y endpoints de integración)</li>
+            <li data-i18n="ba_s3">Arquitectura MVC + Microservicios distribuidos</li>
+            <li data-i18n="ba_s4">SSO (Single Sign-On) multi-aplicación</li>
+            <li data-i18n="ba_s5">OTP (One-Time Password) para 2FA bancario</li>
+            <li data-i18n="ba_s6">API REST segura con OAuth2 / JWT</li>
+            <li data-i18n="ba_s7">Integración con Azure Active Directory</li>
+            <li data-i18n="ba_s8">Soporte multi-tenant para distintas instituciones</li>
+            <li data-i18n="ba_s9">Bases de datos: Oracle, MySQL y SQL Server</li>
+          </ul>
+        </div>
+        <div class="tags" style="margin-bottom:1rem;">
+          <span class="tag">C#</span><span class="tag">.NET</span><span class="tag">Node.js</span><span class="tag red">MVC</span><span class="tag red">Microservicios</span><span class="tag purple">OAuth2</span><span class="tag purple">JWT</span><span class="tag red">SSO</span><span class="tag red">OTP / 2FA</span><span class="tag purple">Azure AD</span><span class="tag">Oracle</span><span class="tag">MySQL</span><span class="tag">SQL Server</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon-box">☁️</div>
+          <div>
+            <p class="project-name">Azure IaC Banking Platform</p>
+            <p class="project-subtitle" data-i18n="az_sub">cloud · infraestructura · PFC TI</p>
+          </div>
+        </div>
+        <p class="project-desc" data-i18n="az_desc">Infraestructura bancaria de alta disponibilidad en Azure, desplegada con Terraform como código (IaC). Diseñada para soportar workloads críticos con requisitos SLA del sector financiero.</p>
+        <div class="project-detail">
+          <p class="project-detail-title" data-i18n="comp_title">Componentes</p>
+          <ul>
+            <li data-i18n="az_s1">Terraform (IaC) para aprovisionamiento reproducible</li>
+            <li data-i18n="az_s2">Azure App Services + Event Hubs</li>
+            <li data-i18n="az_s3">Cosmos DB / MongoDB para persistencia distribuida</li>
+            <li data-i18n="az_s4">Pipelines CI/CD automatizados</li>
+          </ul>
+        </div>
+        <div class="tags" style="margin-bottom:1rem;">
+          <span class="tag purple">Azure</span><span class="tag purple">Terraform</span><span class="tag purple">Cosmos DB</span><span class="tag">Event Hubs</span><span class="tag">CI/CD</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="section-inner">
+    <p class="section-label" data-i18n="cert_label">// formación continua</p>
+    <h2 data-i18n="cert_h2">Certificaciones &amp; Educación</h2>
+    <div class="certs-grid">
+      <div class="cert-item"><div class="cert-dot"></div><div><p class="cert-name">DevOps &amp; Software Engineering</p><p class="cert-issuer">IBM</p></div></div>
+      <div class="cert-item"><div class="cert-dot"></div><div><p class="cert-name">Microservices with ASP.NET 5</p><p class="cert-issuer">Udemy</p></div></div>
+      <div class="cert-item"><div class="cert-dot"></div><div><p class="cert-name">Python on AWS</p><p class="cert-issuer">Amazon Web Services</p></div></div>
+      <div class="cert-item"><div class="cert-dot"></div><div><p class="cert-name">AWS Fundamentals</p><p class="cert-issuer">Amazon Web Services</p></div></div>
+      <div class="cert-item"><div class="cert-dot"></div><div><p class="cert-name">Google Kubernetes Engine</p><p class="cert-issuer">Google Cloud</p></div></div>
+      <div class="cert-item"><div class="cert-dot"></div><div><p class="cert-name">Spring Cloud &amp; Angular</p><p class="cert-issuer">Udemy</p></div></div>
+      <div class="cert-item"><div class="cert-dot"></div><div><p class="cert-name">NodeJS, Express &amp; MongoDB</p><p class="cert-issuer">Universidad Austral</p></div></div>
+      <div class="cert-item"><div class="cert-dot"></div><div><p class="cert-name">Scrum Methodology</p><p class="cert-issuer">Universidad Austral</p></div></div>
+      <div class="cert-item"><div class="cert-dot"></div><div><p class="cert-name">RPA &amp; UiPath</p><p class="cert-issuer">UiPath</p></div></div>
+    </div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap:1px; border:1px solid var(--line); border-radius:8px; overflow:hidden;">
+      <div style="background:var(--bg3); padding:1.25rem; border-right:1px solid var(--line);">
+        <p style="font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.5rem;" data-i18n="edu1_title">Licenciatura en Ingeniería Informática</p>
+        <p style="font-size:14px;color:#fff;font-weight:500;">Universidad Politécnica Internacional</p>
+        <p style="font-size:11px;color:var(--muted);font-family:var(--mono);" data-i18n="edu1_period">Ene 2025 — Dic 2025</p>
+      </div>
+      <div style="background:var(--bg3); padding:1.25rem;">
+        <p style="font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.5rem;" data-i18n="edu2_title">Bachillerato en Ingeniería Informática</p>
+        <p style="font-size:14px;color:#fff;font-weight:500;">Universidad Politécnica Internacional</p>
+        <p style="font-size:11px;color:var(--muted);font-family:var(--mono);" data-i18n="edu2_period">Ene 2017 — Ago 2019</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <p class="section-label" data-i18n="contact_label">// trabajemos juntos</p>
+    <h2 data-i18n="contact_h2">Contacto</h2>
+    <div class="contact-wrap">
+      <div class="contact-card">
+        <p data-i18n="contact_p">Disponible para roles Senior Full Stack, posiciones en fintech/banking, o proyectos cloud. Abierto a trabajo remoto e internacional.</p>
+        <div class="contact-links">
+          <a href="mailto:brandonmora1345@gmail.com" class="contact-link">✉ email</a>
+          <a href="tel:+50664359307" class="contact-link">☎ +506 6435-9307</a>
+          <a href="https://linkedin.com/in/brandon-mora189897130" target="_blank" class="contact-link">in linkedin</a>
+          <a href="https://github.com/brandonmora123" target="_blank" class="contact-link">⌂ github</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  brandon.mora_selvas · senior full stack developer · costa rica · 2025
+</footer>
+
+<script>
+const i18n = {
+  es: {
+    nav_skills: 'skills', nav_exp: 'experiencia', nav_proj: 'proyectos', nav_contact: 'contacto',
+    hero_terminal: '// senior full stack developer · costa rica',
+    hero_summary: '7+ años construyendo soluciones de alta disponibilidad para el sector financiero y bancario. Especialista en arquitecturas cloud, microservicios y sistemas críticos con SLA estrictos.',
+    hero_cta: 'iniciar_contacto()',
+    stat1: 'años experiencia', stat2: 'empresas fintech', stat3: 'inglés profesional', stat4: 'certificaciones',
+    skills_label: '// stack técnico', skills_h2: 'Habilidades',
+    skill_db: 'Bases de datos', skill_arch: 'Arquitectura & Seguridad', skill_tools: 'Herramientas',
+    exp_label: '// trayectoria profesional', exp_h2: 'Experiencia',
+    exp_current: 'actual', exp1_period: 'Jul 2021 — presente',
+    exp1_b1: 'Diseñé e implementé métodos de pago de banca en línea regional para múltiples instituciones financieras clientes, incluyendo nuevos flujos de pago y refactorización de integraciones legacy a escala.',
+    exp1_b2: 'Arquitecté microservicios de producción: caché distribuido, capas de conector de base de datos y APIs de agregación consumidas por múltiples equipos frontend.',
+    exp1_b3: 'Desplegué infraestructura Azure con Terraform (IaC): App Services, Event Hubs, Cosmos DB y MongoDB para cargas bancarias de alta disponibilidad.',
+    exp1_b4: 'Co-desarrollé servicio de autenticación centralizado con SSO y OTP consumido por múltiples aplicaciones del ecosistema bancario.',
+    exp1_b5: 'Soporte de producción 24/7 on-call, resolviendo incidentes críticos con requisitos de SLA estrictos.',
+    exp2_role: 'Systems Analyst', exp2_period: 'Dic 2019 — Jul 2021',
+    exp2_b1: 'Diagnostiqué y resolví bugs complejos en aplicaciones de banca web de alta criticidad para una entidad financiera importante.',
+    exp2_b2: 'Entregué fixes de producción bajo estrictos SLAs, minimizando downtime y riesgo financiero y reputacional.',
+    exp2_b3: 'Conduje análisis de causa raíz e implementé soluciones arquitectónicas a largo plazo en entornos de producción exigentes.',
+    exp3_period: 'Ago 2018 — Dic 2019',
+    exp3_b1: 'Construí y mantuve UIs web y aplicaciones de producción críticas para usuarios internos y externos.',
+    exp3_b2: 'Identifiqué y resolví cuellos de botella de rendimiento, implementando optimizaciones técnicas.',
+    exp3_b3: 'Colaboré con equipos multifuncionales en nuevas funcionalidades e investigación de tecnologías emergentes.',
+    proj_label: '// proyectos destacados', proj_h2: 'Proyectos',
+    nd_sub: 'mobile app · producción · 2023–presente',
+    nd_desc: 'App cross-platform para conductores de ride-share que permite rastrear gastos e ingresos en tiempo real. Desarrollada y publicada como proyecto personal, gestionando todo el ciclo de producto de forma independiente.',
+    stack_title: 'Stack técnico',
+    nd_s1: 'Flutter (frontend cross-platform iOS/Android)', nd_s2: 'Node.js + Express (API REST backend)',
+    nd_s3: 'MongoDB (base de datos NoSQL)', nd_s4: 'Arquitectura: MVC, autenticación JWT',
+    nd_link: 'ver en google play →',
+    ba_sub: 'fintech · seguridad · PFC TI',
+    ba_desc: 'Servicio de autenticación centralizado para el ecosistema bancario de PFC TI, consumido por múltiples aplicaciones cliente de distintas instituciones financieras. Diseñado para alta disponibilidad y cumplimiento de estándares de seguridad bancaria.',
+    arch_title: 'Stack & arquitectura',
+    ba_s1: 'C# / ASP.NET (core del servicio, capa de negocio)', ba_s2: 'Node.js (servicios auxiliares y endpoints de integración)',
+    ba_s3: 'Arquitectura MVC + Microservicios distribuidos', ba_s4: 'SSO (Single Sign-On) multi-aplicación',
+    ba_s5: 'OTP (One-Time Password) para 2FA bancario', ba_s6: 'API REST segura con OAuth2 / JWT',
+    ba_s7: 'Integración con Azure Active Directory', ba_s8: 'Soporte multi-tenant para distintas instituciones',
+    ba_s9: 'Bases de datos: Oracle, MySQL y SQL Server',
+    az_sub: 'cloud · infraestructura · PFC TI',
+    az_desc: 'Infraestructura bancaria de alta disponibilidad en Azure, desplegada con Terraform como código (IaC). Diseñada para soportar workloads críticos con requisitos SLA del sector financiero.',
+    comp_title: 'Componentes',
+    az_s1: 'Terraform (IaC) para aprovisionamiento reproducible', az_s2: 'Azure App Services + Event Hubs',
+    az_s3: 'Cosmos DB / MongoDB para persistencia distribuida', az_s4: 'Pipelines CI/CD automatizados',
+    cert_label: '// formación continua', cert_h2: 'Certificaciones & Educación',
+    edu1_title: 'Licenciatura en Ingeniería Informática', edu1_period: 'Ene 2025 — Dic 2025',
+    edu2_title: 'Bachillerato en Ingeniería Informática', edu2_period: 'Ene 2017 — Ago 2019',
+    contact_label: '// trabajemos juntos', contact_h2: 'Contacto',
+    contact_p: 'Disponible para roles Senior Full Stack, posiciones en fintech/banking, o proyectos cloud. Abierto a trabajo remoto e internacional.'
+  },
+  en: {
+    nav_skills: 'skills', nav_exp: 'experience', nav_proj: 'projects', nav_contact: 'contact',
+    hero_terminal: '// senior full stack developer · costa rica',
+    hero_summary: '7+ years building high-availability solutions for the financial and banking sector. Specialist in cloud architectures, microservices, and mission-critical systems with strict SLA requirements.',
+    hero_cta: 'start_contact()',
+    stat1: 'years experience', stat2: 'fintech companies', stat3: 'professional english', stat4: 'certifications',
+    skills_label: '// tech stack', skills_h2: 'Skills',
+    skill_db: 'Databases', skill_arch: 'Architecture & Security', skill_tools: 'Tools',
+    exp_label: '// work history', exp_h2: 'Experience',
+    exp_current: 'current', exp1_period: 'Jul 2021 — present',
+    exp1_b1: 'Designed and implemented regional online banking payment methods for multiple financial institution clients, including new payment flows and legacy integration refactoring at scale.',
+    exp1_b2: 'Architected production microservices: distributed caching, database connector layers, and data-aggregation APIs consumed by multiple frontend teams.',
+    exp1_b3: 'Deployed Azure infrastructure with Terraform (IaC): App Services, Event Hubs, Cosmos DB and MongoDB for high-availability banking workloads.',
+    exp1_b4: 'Co-developed a centralized authentication service with SSO and OTP capabilities consumed by multiple applications across the banking ecosystem.',
+    exp1_b5: '24/7 on-call production support, resolving critical incidents for banking clients with strict SLA requirements.',
+    exp2_role: 'Systems Analyst', exp2_period: 'Dec 2019 — Jul 2021',
+    exp2_b1: 'Diagnosed and resolved complex bugs in high-criticality web banking applications for a major financial entity.',
+    exp2_b2: 'Delivered rapid production fixes under strict SLAs, minimizing downtime and mitigating financial and reputational risk.',
+    exp2_b3: 'Conducted deep technical root-cause analysis and implemented long-term architectural fixes in demanding production environments.',
+    exp3_period: 'Aug 2018 — Dec 2019',
+    exp3_b1: 'Built and maintained intuitive web UIs and critical production applications serving internal and external users.',
+    exp3_b2: 'Identified and resolved performance bottlenecks, implementing technical optimizations that improved system efficiency.',
+    exp3_b3: 'Collaborated with cross-functional teams on new feature development and research into emerging technologies.',
+    proj_label: '// featured projects', proj_h2: 'Projects',
+    nd_sub: 'mobile app · production · 2023–present',
+    nd_desc: 'Cross-platform app for ride-share drivers to track expenses and income in real time. Developed and published as a solo project, managing the full product lifecycle independently.',
+    stack_title: 'Tech stack',
+    nd_s1: 'Flutter (cross-platform frontend iOS/Android)', nd_s2: 'Node.js + Express (REST API backend)',
+    nd_s3: 'MongoDB (NoSQL database)', nd_s4: 'Architecture: MVC, JWT authentication',
+    nd_link: 'view on google play →',
+    ba_sub: 'fintech · security · PFC TI',
+    ba_desc: 'Centralized authentication service for the PFC TI banking ecosystem, consumed by multiple client applications across different financial institutions. Built for high availability and compliance with banking security standards.',
+    arch_title: 'Stack & architecture',
+    ba_s1: 'C# / ASP.NET (service core, business layer)', ba_s2: 'Node.js (auxiliary services and integration endpoints)',
+    ba_s3: 'MVC architecture + distributed microservices', ba_s4: 'SSO (Single Sign-On) multi-application',
+    ba_s5: 'OTP (One-Time Password) for banking 2FA', ba_s6: 'Secure REST API with OAuth2 / JWT',
+    ba_s7: 'Azure Active Directory integration', ba_s8: 'Multi-tenant support for different institutions',
+    ba_s9: 'Databases: Oracle, MySQL and SQL Server',
+    az_sub: 'cloud · infrastructure · PFC TI',
+    az_desc: 'High-availability banking infrastructure on Azure, deployed with Terraform as code (IaC). Designed to support critical workloads with financial sector SLA requirements.',
+    comp_title: 'Components',
+    az_s1: 'Terraform (IaC) for reproducible provisioning', az_s2: 'Azure App Services + Event Hubs',
+    az_s3: 'Cosmos DB / MongoDB for distributed persistence', az_s4: 'Automated CI/CD pipelines',
+    cert_label: '// continuous learning', cert_h2: 'Certifications & Education',
+    edu1_title: 'Licentiate in Computer Engineering', edu1_period: 'Jan 2025 — Dec 2025',
+    edu2_title: 'Bachelor in Computer Engineering', edu2_period: 'Jan 2017 — Aug 2019',
+    contact_label: '// let\'s work together', contact_h2: 'Contact',
+    contact_p: 'Available for Senior Full Stack roles, fintech/banking positions, or cloud projects. Open to remote and international opportunities.'
+  }
+};
+
+let currentLang = 'es';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.getElementById('btn-es').classList.toggle('active', lang === 'es');
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  const dict = i18n[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key] !== undefined) el.textContent = dict[key];
+  });
+}
+
+// Stars
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [], W, H;
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+function initStars() {
+  stars = [];
+  const count = Math.floor((W * H) / 6000);
+  for (let i = 0; i < count; i++) {
+    stars.push({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.2+0.2, a: Math.random(), speed: Math.random()*0.3+0.05, dir: Math.random()>0.5?1:-1 });
+  }
+}
+function draw() {
+  ctx.clearRect(0,0,W,H);
+  stars.forEach((s,i) => {
+    s.a += s.speed*0.01*s.dir;
+    if (s.a>1||s.a<0.1) s.dir*=-1;
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle = i%15===0 ? `rgba(0,255,180,${s.a*0.4})` : `rgba(180,220,255,${s.a*0.6})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(draw);
+}
+resize(); initStars(); draw();
+window.addEventListener('resize', () => { resize(); initStars(); });
+</script>
+
+</body>
+</html>
